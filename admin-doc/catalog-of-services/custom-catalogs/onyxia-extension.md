@@ -207,6 +207,8 @@ export type XOnyxiaContext = {
                * are undefined.
                */
               isAnonymous: boolean;
+              // List of S3 URIs
+              bookmarks: string[];
           }
         | undefined;
     s3_array: {
@@ -224,6 +226,8 @@ export type XOnyxiaContext = {
          * are undefined.
          */
         isAnonymous: boolean;
+        // List of S3 URIs
+        bookmarks: string[];
     }[];
     region: {
         defaultIpProtection: boolean | undefined;
