@@ -3,19 +3,23 @@
 {% hint style="danger" %}
 **Breaking changes**
 
-* `api.serviceAccount.clusterAdmin` and `api.serviceAccount.existingClusterRole` have been removed from the chart. The chart fails if they are still set.
-* In multi namespace, the API no longer gets `cluster-admin` by default: it uses `serviceAccountInTargetNamespace` authentication, and the onboarding creates the namespaces.
+* `api.serviceAccount.clusterAdmin` and `api.serviceAccount.existingClusterRole` have been removed from the chart.
+* In multi namespace, Onyxia API is no longer `cluster-admin` by default.
 {% endhint %}
+
+v12 derives the Kubernetes permissions of Onyxia API from the region configuration.
+
+For the new permission model, see [Namespaces and Permissions](../../admin-doc/namespaces-and-permissions.md).
 
 ## Migration guide
 
-### API permissions
+### Remove `clusterAdmin`
 
-The chart now derives the RBAC of the API and the onboarding from `onyxia.api.regions[0].services`. See [Namespaces and permissions](../../admin-doc/namespaces-and-permissions.md) for the details.
+The chart fails if `api.serviceAccount.clusterAdmin` or `api.serviceAccount.existingClusterRole` is still set.
 
 {% tabs %}
 {% tab title="Single namespace" %}
-Remove `clusterAdmin` from your values. Nothing else changes: the API still gets `admin` in the Onyxia namespace.
+Nothing else changes: Onyxia API still gets `admin` in the Onyxia namespace.
 
 {% code title="apps/onyxia/values.yaml" %}
 ```diff
@@ -27,8 +31,8 @@ Remove `clusterAdmin` from your values. Nothing else changes: the API still gets
 {% endcode %}
 {% endtab %}
 
-{% tab title="Multi namespace (recommended)" %}
-Remove `clusterAdmin` and `onboarding.enabled`. With `singleNamespace: false`, the chart deploys the onboarding and switches the API to `serviceAccountInTargetNamespace`: the API only impersonates the `onyxia-local` service account that the onboarding creates in each namespace.
+{% tab title="Multi namespace" %}
+The chart now deploys the onboarding and uses `serviceAccountInTargetNamespace` authentication: Onyxia API only impersonates the `onyxia-local` service account that the onboarding creates in each namespace.
 
 {% code title="apps/onyxia/values.yaml" %}
 ```diff
@@ -39,7 +43,6 @@ Remove `clusterAdmin` and `onboarding.enabled`. With `singleNamespace: false`, t
      regions:
        [
          {
-           "id": "kub",
            "services": {
 -            "singleNamespace": false,
 -            "allowNamespaceCreation": true
@@ -51,25 +54,20 @@ Remove `clusterAdmin` and `onboarding.enabled`. With `singleNamespace: false`, t
 -    enabled: true
 ```
 {% endcode %}
-
-{% hint style="warning" %}
-Namespaces created by previous versions do not contain the `onyxia-local` service account. Users cannot launch services there until the onboarding has provisioned it.
-{% endhint %}
 {% endtab %}
+{% endtabs %}
 
-{% tab title="Multi namespace, keep cluster-admin" %}
-To keep the previous behavior, set the authentication mode explicitly. The chart then binds the API to `cluster-admin`.
+### Keep `cluster-admin` in multi namespace
+
+To keep Onyxia API `cluster-admin`, set `authenticationMode` explicitly.
 
 {% code title="apps/onyxia/values.yaml" %}
 ```diff
  onyxia:
    api:
-     serviceAccount:
--      clusterAdmin: true
      regions:
        [
          {
-           "id": "kub",
            "services": {
              "singleNamespace": false,
 +            "authenticationMode": "serviceAccount"
@@ -78,10 +76,10 @@ To keep the previous behavior, set the authentication mode explicitly. The chart
        ]
 ```
 {% endcode %}
-{% endtab %}
 
-{% tab title="Custom ClusterRole" %}
-Replace `existingClusterRole` with `clusterRoleName` on the binding you need. In multi namespace, also set `"authenticationMode": "serviceAccount"` in the region: otherwise the API impersonates the `onyxia-local` service account and does not use your ClusterRole.
+### Replace `existingClusterRole`
+
+Bind your ClusterRole with `clusterRoleBinding.clusterRoleName`. In multi namespace, also set `authenticationMode` to `serviceAccount`: otherwise, Onyxia API impersonates `onyxia-local` and does not use your ClusterRole.
 
 {% code title="apps/onyxia/values.yaml" %}
 ```diff
@@ -90,10 +88,14 @@ Replace `existingClusterRole` with `clusterRoleName` on the binding you need. In
      serviceAccount:
 -      clusterAdmin: true
 -      existingClusterRole: my-onyxia-api
++    roleBinding:
++      create: false
 +    clusterRoleBinding:
 +      create: true
 +      clusterRoleName: my-onyxia-api
 ```
 {% endcode %}
-{% endtab %}
-{% endtabs %}
+
+{% hint style="info" %}
+Namespaces created before the migration do not contain `onyxia-local`. Users cannot launch services in them until the onboarding has created it.
+{% endhint %}

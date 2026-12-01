@@ -1,104 +1,83 @@
 ---
-description: Choose where user services run, and which Kubernetes permissions the Onyxia API gets.
 icon: shield-halved
 ---
 
-# Namespaces and permissions
+# Namespaces and Permissions
 
-The Onyxia API runs `helm install`, `helm upgrade` and `helm uninstall` on behalf of your users. Two choices decide what it needs on the cluster:
+Use `onyxia.api.regions[].services` to choose where Onyxia deploys users' services, and with which Kubernetes identity.
 
-* **where services run**: every user in one shared namespace (single namespace), or one namespace per user and per group (multi namespace);
-* **which identity the API uses** to deploy them (`authenticationMode`).
+The Onyxia Helm chart reads this configuration to:
 
-The Onyxia chart derives the RBAC of the API, and whether to deploy the onboarding, from the first region in `onyxia.api.regions`. You usually only have to set `singleNamespace`.
+* grant Onyxia API the Kubernetes permissions it needs, and nothing more;
+* deploy the onboarding when a namespace has to be created for each user and group.
 
-| Layout                     | Region configuration     | Authentication mode used                       | What the API gets                                                        |
-| -------------------------- | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ |
-| Single namespace (default) | nothing                  | `serviceAccount`                               | `admin` in the Onyxia namespace only                                     |
-| Multi namespace            | `singleNamespace: false` | `serviceAccountInTargetNamespace` (by default) | the right to impersonate one service account, nothing else on the cluster |
+The chart only reads the first region. Onyxia API deploys the services with Helm, so the identity it uses needs the rights to create every resource of the catalog charts in the target namespace.
 
-## Single namespace (default)
+## Single Namespace
 
-Without region, or with a region that does not set `singleNamespace`, all services are deployed in the namespace where Onyxia is installed. This suits a datalab for a single team, or a region dedicated to one project.
-
-The chart binds the API service account to the `admin` ClusterRole with a `RoleBinding` in the release namespace. Nothing is created at the cluster level, so you can install Onyxia without cluster-admin rights.
+By default, every user deploys their services in the namespace where Onyxia is installed. This suits a datalab for a single team, or a region dedicated to one project.
 
 {% code title="apps/onyxia/values.yaml" %}
 ```yaml
 onyxia:
   api:
     regions:
-      [
-        {
-          "id": "kub",
-          "name": "Kubernetes",
+      - {
+          "id": "default",
           "services": {
             "type": "KUBERNETES"
           }
         }
-      ]
 ```
 {% endcode %}
 
-## Multi namespace
+Here, the chart binds the Onyxia API service account to the `admin` ClusterRole with a `RoleBinding` in the release namespace. It creates nothing at the cluster level, so you can install Onyxia without cluster-admin rights. The onboarding is not deployed.
 
-Each user gets a `user-<username>` namespace and each group a `projet-<group>` namespace (see `namespacePrefix` and `groupNamespacePrefix` in the region). Set `singleNamespace` to `false`:
+## One Namespace per User and Group
+
+Set `singleNamespace` to `false` to give each user and each group their own namespace:
 
 {% code title="apps/onyxia/values.yaml" %}
 ```yaml
 onyxia:
   api:
     regions:
-      [
-        {
-          "id": "kub",
-          "name": "Kubernetes",
+      - {
+          "id": "default",
           "services": {
             "type": "KUBERNETES",
             "singleNamespace": false
           }
         }
-      ]
 ```
 {% endcode %}
 
-The chart then:
+Here, a user `alice` deploys in `user-alice`, and the members of the group `datascience` deploy in `projet-datascience`. Use `namespacePrefix` and `groupNamespacePrefix` to change these prefixes.
 
-1. sets `authenticationMode` to `serviceAccountInTargetNamespace` in the region it passes to the API, unless you set another mode;
-2. deploys the **onboarding**, which creates the namespaces;
-3. creates a `ClusterRole` and a `ClusterRoleBinding` that only allow the API to impersonate the `onyxia-local` service account.
+The chart:
 
-You need cluster-admin rights to install the chart in this layout, because it creates cluster-scoped RBAC.
+* sets `authenticationMode` to `serviceAccountInTargetNamespace` in the region passed to Onyxia API, unless you set another mode;
+* deploys the onboarding and routes `/api/onboarding` to it;
+* creates a `ClusterRole` and a `ClusterRoleBinding` that only allow Onyxia API to impersonate the `onyxia-local` service account.
 
-### How `serviceAccountInTargetNamespace` works
+The chart creates cluster-scoped resources, so installing it requires cluster-admin rights.
 
-The API never deploys services with its own identity. When the user opens Onyxia, the onboarding provisions their namespace with a dedicated service account. The API then impersonates the service account of the namespace it deploys to.
+### How `serviceAccountInTargetNamespace` Works
 
-```
-Onyxia web ──onboard──▶ onboarding ──creates──▶ namespace user-jdoe
-                                                ├─ ServiceAccount onyxia-local
-                                                └─ RoleBinding onyxia-local → admin
+Onyxia API never deploys services with its own identity:
 
-Onyxia web ──launch───▶ API ──impersonates system:serviceaccount:user-jdoe:onyxia-local──▶ helm install in user-jdoe
-```
+1. When a user opens Onyxia, the onboarding creates their namespace, then creates in it the `onyxia-local` service account and a `RoleBinding` granting it `admin`.
+2. When the user launches a service, Onyxia API runs Helm as `system:serviceaccount:user-alice:onyxia-local`.
 
-Each component gets only what it needs:
+Onyxia API can only impersonate service accounts named `onyxia-local`, and each of them only has rights in its own namespace. A flaw in Onyxia API therefore cannot reach other namespaces such as `kube-system`, unlike with `serviceAccount` authentication, where Onyxia API is `cluster-admin`.
 
-| Component  | Permissions created by the chart                                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API        | `impersonate` on `serviceaccounts` named `onyxia-local`, cluster wide                                                                                                                                                           |
-| Onboarding | create and patch `namespaces`, manage `resourcequotas`, create and patch `serviceaccounts` and `rolebindings`, and `bind` the `admin` ClusterRole, so it can create the `onyxia-local` `RoleBinding` without holding `admin` itself |
-| Services   | whatever is bound to `onyxia-local` in their namespace: `admin` by default                                                                                                                                                      |
+The onboarding is not `admin` either. It can create namespaces, resource quotas, service accounts and role bindings, and it may only bind the `admin` ClusterRole.
 
-The API can only impersonate a service account named `onyxia-local`, and that account only has rights in its own namespace. A flaw in the API therefore cannot reach `kube-system` or the Onyxia namespace, unlike with the `serviceAccount` mode, where the API holds `cluster-admin`.
+Since the onboarding creates the namespaces, Onyxia API does not create any in this mode: it disables `allowNamespaceCreation` and logs a warning.
 
-{% hint style="info" %}
-Since the onboarding creates the namespaces, the API does not create any with this mode: it ignores `allowNamespaceCreation` and logs a warning if it is `true`.
-{% endhint %}
+### Resources Created in Each Namespace
 
-### Customize the resources created in each namespace
-
-The onboarding creates the resources listed in `onyxia.onboarding.env.onboarding.namespaceResources` in each namespace it provisions. `${onyxia.namespace}` is replaced with the namespace name. The chart default is:
+The onboarding creates the resources listed in `onyxia.onboarding.env.onboarding.namespaceResources`. The chart's default:
 
 {% code title="apps/onyxia/values.yaml" %}
 ```yaml
@@ -128,7 +107,9 @@ onyxia:
 ```
 {% endcode %}
 
-To give services less than `admin`, bind another ClusterRole in the `RoleBinding`. The onboarding is only allowed to bind `admin`, so add your ClusterRole to the `bind` rule of `onyxia.onboarding.clusterRole.rules`:
+Here, `${onyxia.namespace}` is replaced with the namespace being provisioned.
+
+To give the services less than `admin`, bind another ClusterRole in the `RoleBinding`, for example `onyxia-services`. The onboarding is only allowed to bind `admin`, so also replace `admin` in the last rule of `onyxia.onboarding.clusterRole.rules`:
 
 {% code title="apps/onyxia/values.yaml" %}
 ```yaml
@@ -136,7 +117,7 @@ onyxia:
   onboarding:
     clusterRole:
       rules:
-        # Keep the default rules from the chart values, and change the last one:
+        # ...the other default rules of the chart
         - apiGroups: ["rbac.authorization.k8s.io"]
           resources: ["clusterroles"]
           verbs: ["bind"]
@@ -145,56 +126,103 @@ onyxia:
 {% endcode %}
 
 {% hint style="warning" %}
-`rules` replaces the whole list. Copy every default rule from the chart's `values.yaml`, not only the one you change. The same applies to `namespaceResources`. If you add other kinds of resources to it, the onboarding needs the matching `create` and `patch` permissions.
+`rules` and `namespaceResources` replace the chart's lists. Copy every default entry from the chart's `values.yaml`, not only the ones you change. If you add other kinds of resources to `namespaceResources`, grant the onboarding the matching `create` and `patch` verbs.
 {% endhint %}
 
-### Rename the service account
+## Other Authentication Modes
 
-The name `onyxia-local` appears in three places, which must stay in sync:
+Set `authenticationMode` explicitly to use another identity:
 
-* `targetNamespaceServiceAccount` in the region (default `onyxia-local`), which tells the API whom to impersonate;
-* `onyxia.onboarding.env.onboarding.namespaceResources`, where the onboarding creates it;
-* `resourceNames` in `onyxia.api.clusterRole.rules`, which restricts impersonation to it.
+* `serviceAccount`: Onyxia API uses its own service account. In single namespace, this is the default. In multi namespace, the chart binds it to `cluster-admin`: prefer `serviceAccountInTargetNamespace`.
+* `impersonate`: Onyxia API runs Helm as the user (`--kube-as-user`). Grant the users the rights they need in their namespaces, and Onyxia API the `impersonate` verb on `users` and `groups`.
+* `tokenPassthrough`: Onyxia API sends the user's access token to the Kubernetes API server, which must trust your OIDC provider. Grant the users the rights they need in their namespaces.
 
-If they differ, launching a service fails with a `forbidden` error: the API either cannot impersonate the service account, or impersonates one that does not exist.
+With `impersonate` and `tokenPassthrough`, the chart cannot guess the permissions to grant and creates none: configure them with the chart values below.
 
-## Other authentication modes
+## Configuration Reference
 
-You can still set `authenticationMode` explicitly in the region:
+The following type describes the `services` fields of a region that this page relies on:
 
-| `authenticationMode` | What the chart creates                                                                                     | Use it when                                                                                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `serviceAccount`     | single namespace: `admin` in the Onyxia namespace. Multi namespace: a `ClusterRoleBinding` to `cluster-admin` | you need the behavior of previous versions. In multi namespace, the API can do anything on the cluster: prefer `serviceAccountInTargetNamespace` |
-| `impersonate`        | nothing                                                                                                    | Kubernetes RBAC is managed per user. The API runs Helm as the user (`--kube-as-user`), its service account needs the `impersonate` verb on `users` and `groups` |
-| `tokenPassthrough`   | nothing                                                                                                    | the Kubernetes API server trusts your OIDC provider. The user's token is sent as is                                                         |
+```typescript
+type Services = {
+  /**
+   * true:  every user deploys in the Onyxia namespace.
+   * false: one namespace per user and per group.
+   * Default: true
+   */
+  singleNamespace?: boolean;
 
-With `impersonate` and `tokenPassthrough`, the chart cannot guess the permissions to grant. Configure them with the values below.
+  /**
+   * Identity Onyxia API uses to deploy the services.
+   * Default: "serviceAccount" in single namespace,
+   * "serviceAccountInTargetNamespace" in multi namespace (set by the chart).
+   */
+  authenticationMode?:
+    | "serviceAccount"
+    | "serviceAccountInTargetNamespace"
+    | "impersonate"
+    | "tokenPassthrough";
 
-## Override what the chart derives
+  /**
+   * Service account impersonated in the target namespace with
+   * serviceAccountInTargetNamespace authentication.
+   * Default: "onyxia-local"
+   */
+  targetNamespaceServiceAccount?: string;
 
-Each of these values defaults to `null`, which means derived from the region. Set it to `true` or `false` to force it:
+  /** Default: "user-" */
+  namespacePrefix?: string;
 
-| Value                                  | Derived default                                                                              |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `onyxia.onboarding.enabled`            | `true` in multi namespace                                                                    |
-| `onyxia.api.roleBinding.create`        | `true` in single namespace with `serviceAccount`                                             |
-| `onyxia.api.clusterRole.create`        | `true` with `serviceAccountInTargetNamespace`                                                |
-| `onyxia.api.clusterRoleBinding.create` | `true` with `serviceAccountInTargetNamespace`, or in multi namespace with `serviceAccount` |
-
-Each binding can point to an existing ClusterRole with `clusterRoleName`, for example to bind the API to a ClusterRole managed outside the chart:
-
-{% code title="apps/onyxia/values.yaml" %}
-```yaml
-onyxia:
-  api:
-    clusterRole:
-      create: false
-    clusterRoleBinding:
-      create: true
-      clusterRoleName: my-onyxia-api
+  /** Default: "projet-" */
+  groupNamespacePrefix?: string;
+};
 ```
-{% endcode %}
 
-{% hint style="info" %}
-The chart only reads the first region, like the rest of its region-derived settings.
-{% endhint %}
+The chart derives the following values from the region. Leave them to `null` to keep the derived value, or set them to `true` or `false` to force it:
+
+```typescript
+type ChartValues = {
+  onboarding: {
+    /** Derived: true in multi namespace. */
+    enabled: boolean | null;
+  };
+  api: {
+    /** RoleBinding in the release namespace. */
+    roleBinding: Binding & {
+      /** Derived: true in single namespace with serviceAccount authentication. */
+      create: boolean | null;
+    };
+    /** ClusterRole granting the impersonation of targetNamespaceServiceAccount. */
+    clusterRole: {
+      /** Derived: true with serviceAccountInTargetNamespace authentication. */
+      create: boolean | null;
+      name?: string;
+      rules: PolicyRule[];
+    };
+    clusterRoleBinding: Binding & {
+      /**
+       * Derived: true with serviceAccountInTargetNamespace authentication,
+       * or in multi namespace with serviceAccount authentication.
+       */
+      create: boolean | null;
+    };
+  };
+};
+
+type Binding = {
+  name?: string;
+  /**
+   * ClusterRole to bind.
+   * Default: api.clusterRole when the chart creates it, otherwise
+   * admin for roleBinding and cluster-admin for clusterRoleBinding.
+   */
+  clusterRoleName?: string;
+};
+```
+
+## Operational Requirements
+
+* In multi namespace, installing the chart requires cluster-admin rights.
+* The name `onyxia-local` must be the same in `targetNamespaceServiceAccount`, in `onyxia.onboarding.env.onboarding.namespaceResources` and in the `resourceNames` of `onyxia.api.clusterRole.rules`. Otherwise, launching a service fails with a `forbidden` error.
+* Users can only launch services in a namespace once the onboarding has created `onyxia-local` in it. This applies to namespaces created before the onboarding was deployed.
+* The ClusterRole bound to `onyxia-local` must allow every resource that the catalog charts create.
