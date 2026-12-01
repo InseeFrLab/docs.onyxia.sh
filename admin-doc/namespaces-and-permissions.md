@@ -11,7 +11,18 @@ The Onyxia Helm chart reads this configuration to:
 * grant Onyxia API the Kubernetes permissions it needs, and nothing more;
 * deploy the onboarding when a namespace has to be created for each user and group.
 
-The chart only reads the first region. Onyxia API deploys the services with Helm, so the identity it uses needs the rights to create every resource of the catalog charts in the target namespace.
+The chart only reads the first region.
+
+## Onyxia API and the Onboarding
+
+Two components of Onyxia act on the cluster:
+
+* **Onyxia API** ([`InseeFrLab/onyxia-api`](https://github.com/InseeFrLab/onyxia-api), Java) runs Helm to install, upgrade and uninstall the users' services. It only works in namespaces that already exist, so the identity it uses needs the rights to create every resource of the catalog charts in them.
+* **The onboarding** ([`InseeFrLab/onyxia-onboarding`](https://github.com/InseeFrLab/onyxia-onboarding), Go) creates the namespaces of users and groups, with their resource quotas, their annotations and the resources listed in `namespaceResources`. It never installs services.
+
+When a user selects a project, Onyxia Web calls `POST /api/onboarding`, once per browser session. When the onboarding is deployed, the chart routes `/api/onboarding` to it, and the rest of `/api` to Onyxia API.
+
+Onyxia API used to create the namespaces itself (`allowNamespaceCreation`). This is deprecated: keeping the two components apart means that the one running the users' charts cannot create namespaces or grant permissions, and the one granting permissions does not run the users' charts.
 
 ## Single Namespace
 
@@ -66,7 +77,7 @@ The chart creates cluster-scoped resources, so installing it requires cluster-ad
 
 Onyxia API never deploys services with its own identity:
 
-1. When a user opens Onyxia, the onboarding creates their namespace, then creates in it the `onyxia-local` service account and a `RoleBinding` granting it `admin`.
+1. When a user selects a project, the onboarding creates its namespace, then creates in it the `onyxia-local` service account and a `RoleBinding` granting it `admin`.
 2. When the user launches a service, Onyxia API runs Helm as `system:serviceaccount:user-alice:onyxia-local`.
 
 Onyxia API can only impersonate service accounts named `onyxia-local`, and each of them only has rights in its own namespace. A flaw in Onyxia API therefore cannot reach other namespaces such as `kube-system`, unlike with `serviceAccount` authentication, where Onyxia API is `cluster-admin`.
