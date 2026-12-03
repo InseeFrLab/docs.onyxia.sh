@@ -12,6 +12,7 @@ site:
           key: space-10
           title: v11
           path: v11
+          default: true
           content:
             directory: null
         - type: space
@@ -54,7 +55,6 @@ site:
           key: space-1
           title: v4
           path: v4
-          default: true
           content:
             directory: null
     - type: section
