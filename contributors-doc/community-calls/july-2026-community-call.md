@@ -13,4 +13,3 @@ description: Community call 07/31/2026
 ## Community discussions
 
 * Welcome to Bryan Devos from belgium. Currently in early stage of Onyxia installation.
-

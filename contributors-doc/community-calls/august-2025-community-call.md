@@ -15,8 +15,3 @@ Community call 08/28/2025
   * Bitnami dropping / reducing docker & helm charts availability and support
   * Inseefrlab (defaults for Onyxia) catalogs have been updated this week to use `bitnamilegacy` (mainly for databases catalog)
   * Future : we will try to remove catalog dependencies to bitnami wherever and whenever it's feasible
-
-
-
-
-

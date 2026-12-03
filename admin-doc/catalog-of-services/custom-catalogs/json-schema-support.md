@@ -82,9 +82,7 @@ In Onyxia’s JSON Schema implementation, string elements include various `rende
     }
     ```
 
-
-
-Onyxia also define some extention to the JSON Schema standard in order to let you pre-fill some values levraging what we know about the user. &#x20;
+Onyxia also define some extention to the JSON Schema standard in order to let you pre-fill some values levraging what we know about the user.
 
 {% content-ref url="onyxia-extension.md" %}
 [onyxia-extension.md](onyxia-extension.md)

@@ -9,6 +9,3 @@ Project news
   * S3 bookmarks + dynamic
 * New onboarding module in Go available for testing : https://github.com/onyxia-datalab/onyxia-onboarding , chart with new module as an option WIP (will be merged soon (tm) to the regular Helm chart) : https://github.com/InseeFrLab/helm-charts-dev/tree/main/charts/onyxia
 * Poster session at kubecon North America in Atlanta from 10 to 13 Nov
-
-
-

@@ -59,9 +59,9 @@ yarn start
 
 ```
 
-Now you can make changes in `~/github/onyxia/ui/`and see the live updates. &#x20;
+Now you can make changes in `~/github/onyxia/ui/`and see the live updates.
 
-If you want to install/update some dependencies, you must remove the node\_modules, do you updates, then link again. &#x20;
+If you want to install/update some dependencies, you must remove the node\_modules, do you updates, then link again.
 
 ### tss-react 🐔
 
@@ -79,9 +79,9 @@ Rules of thumbs when it comes to styling:
 
 {% embed url="https://github.com/garronej/screen-scaler" %}
 
-Onyxia is mostly used on desktop computer screens. It's not worth the effort to create a fully flege responsive design for the UI.  \
-screen-scaler enables us to design for a sigle canonical screen size. The library take charge of scaling/shrinking the image. depending on the real size of the screen.  \
-It also asks to rotate the screen when the app is rendered in protrait mode. &#x20;
+Onyxia is mostly used on desktop computer screens. It's not worth the effort to create a fully flege responsive design for the UI.\
+screen-scaler enables us to design for a sigle canonical screen size. The library take charge of scaling/shrinking the image. depending on the real size of the screen.\
+It also asks to rotate the screen when the app is rendered in protrait mode.
 
 ### Storybook
 
@@ -169,7 +169,7 @@ If the app is being run on Keycloak the [`kcContext`](https://github.com/InseeFr
 
 If you want to test, uncomment [this line](https://github.com/InseeFrLab/onyxia/blob/9ced438bf6bad76a85049d52220617070f6daa79/web/src/keycloak-theme/login/kcContext.ts#L53) and run `yarn start`. You can also test the login pages in a local keycloak container by running `yarn keycloak`. All the instructions will be printed on the console.
 
-The `keycloak-theme.jar` file is automatically [build](https://github.com/InseeFrLab/onyxia/blob/9ced438bf6bad76a85049d52220617070f6daa79/.github/workflows/ci.yml#L90-L93) and [uploaded as a GitHub release asset](https://github.com/InseeFrLab/onyxia/blob/9ced438bf6bad76a85049d52220617070f6daa79/.github/workflows/ci.yml#L113) by the CI.&#x20;
+The `keycloak-theme.jar` file is automatically [build](https://github.com/InseeFrLab/onyxia/blob/9ced438bf6bad76a85049d52220617070f6daa79/.github/workflows/ci.yml#L90-L93) and [uploaded as a GitHub release asset](https://github.com/InseeFrLab/onyxia/blob/9ced438bf6bad76a85049d52220617070f6daa79/.github/workflows/ci.yml#L113) by the CI.
 
 ### type-routes
 
@@ -195,9 +195,9 @@ Anything contained in the [src/core](https://github.com/InseeFrLab/onyxia/tree/m
 
 {% embed url="https://github.com/garronej/clean-architecture" %}
 
-The framework used to implement strict separation of concern betwen the UI and the Core and high modularity of the code. &#x20;
+The framework used to implement strict separation of concern betwen the UI and the Core and high modularity of the code.
 
-There is [a snake game (the classic nokia game) example](https://github.com/garronej/snake-clean-architecture) for helping you understand the clean architecture framework. &#x20;
+There is [a snake game (the classic nokia game) example](https://github.com/garronej/snake-clean-architecture) for helping you understand the clean architecture framework.
 
 <figure><img src="../../.gitbook/assets/image (4).png" alt="" width="375"><figcaption><p>Snake game for understanding the clean-architecture framwork</p></figcaption></figure>
 
@@ -207,7 +207,7 @@ There is [a snake game (the classic nokia game) example](https://github.com/garr
 
 {% embed url="https://github.com/garronej/oidc-spa" %}
 
-For everything related to user authentication.&#x20;
+For everything related to user authentication.
 
 ### EVT 🐔
 

@@ -38,18 +38,18 @@ flowchart TD
 
 S3, Vault, and Open WebUI are optional and configured later; we prepare their authentication settings now. Each service validates the token's issuer and audience, then applies its own authorization policies.
 
-**This guide is specific to Keycloak**, whose authorization server can issue one token for several resource servers. Onyxia also supports [a token per resource server with other IAM systems](#other-iam-systems).
+**This guide is specific to Keycloak**, whose authorization server can issue one token for several resource servers. Onyxia also supports [a token per resource server with other IAM systems](user-authentication.md#other-iam-systems).
 
 ### Use the reference realm
 
-Open **[apps/keycloak/realm-export.json](https://github.com/garronej/onyxia-ops/blob/main/apps/keycloak/realm-export.json)**, replace **every occurrence of `my-domain.net` with your domain**, and import it as a new realm through the admin console. For an existing realm, apply the client and mapper configuration below.
+Open [**apps/keycloak/realm-export.json**](https://github.com/garronej/onyxia-ops/blob/main/apps/keycloak/realm-export.json), replace **every occurrence of `my-domain.net` with your domain**, and import it as a new realm through the admin console. For an existing realm, apply the client and mapper configuration below.
 
 The reference assumes the **Onyxia theme and RFC1123 username mapper are loaded**; the deployment above supplies both. The theme is optional and explains registration constraints; the mapper is optional but strongly recommended.
 
 Adapt these account settings:
 
-- **Registration:** update the email validation pattern in the realm's **User Profile** to allow your chosen domains or addresses. The demo allows `insee.fr`, `gouv.fr`, and their subdomains.
-- **Email verification:** for local registration, configure SMTP and enable email verification, which is disabled in the demo. If an external provider such as Google or GitHub supplies verified email addresses that Keycloak trusts, [Keycloak need not send its own verification email](https://www.keycloak.org/docs/latest/server_admin/index.html#_identity_broker).
+* **Registration:** update the email validation pattern in the realm's **User Profile** to allow your chosen domains or addresses. The demo allows `insee.fr`, `gouv.fr`, and their subdomains.
+* **Email verification:** for local registration, configure SMTP and enable email verification, which is disabled in the demo. If an external provider such as Google or GitHub supplies verified email addresses that Keycloak trusts, [Keycloak need not send its own verification email](https://www.keycloak.org/docs/latest/server_admin/index.html#_identity_broker).
 
 Replace masked SMTP and confidential-client secrets with actual credentials when configuring them. Registration, session duration, language, and other account policies are your choice.
 
@@ -57,8 +57,7 @@ Replace masked SMTP and confidential-client secrets with actual credentials when
 
 The `onyxia` client is public: **Client authentication Off**. Set redirect URIs and web origins for your Onyxia URL.
 
-The other clients represent the services. MinIO Console and Open WebUI also use confidential clients for their own login flows; Onyxia API and Vault validate the SPA's token offline so they don't strictly need a client in Keycloak but it's a good practice to declare them regardless since
-service specific role are beter defined in a specifc client rather than at the real level.
+The other clients represent the services. MinIO Console and Open WebUI also use confidential clients for their own login flows; Onyxia API and Vault validate the SPA's token offline so they don't strictly need a client in Keycloak but it's a good practice to declare them regardless since service specific role are beter defined in a specifc client rather than at the real level.
 
 Here is an access-token excerpt for a user with the example roles and group:
 
@@ -83,14 +82,14 @@ Here is an access-token excerpt for a user with the example roles and group:
 
 The reference configures these mappers on **`onyxia`**, through its dedicated scope, **`onyxia-dedicated`**:
 
-| Claim | Mapper and configuration |
-| --- | --- |
-| `aud` | Four Audience mappers: Included Client Audience `minio`, `vault`, `openwebui` and `onyxia-api`. These audiences apply to all users, independently of roles. |
-| `onyxia-username` | RFC1123 Username mapper, with Token Claim Name `onyxia-username`. |
-| `minio-policy` | Hardcoded claim: String value `stsonly`. |
-| `groups` (optional) | Group Membership mapper, Full group path Off. Enables shared Kubernetes namespaces and S3 storage. |
-| `onyxia-roles` (optional) | User Client Role mapper for `onyxia-api`, Multivalued On, JSON type String. The `vip` role selects role-specific configuration; see [values-kitchen-sink.yaml](https://github.com/garronej/onyxia-ops/blob/main/apps/onyxia/values-kitchen-sink.yaml). |
-| `openwebui-roles` (optional) | User Client Role mapper for `openwebui`, Multivalued On, JSON type String. The `admin` role grants privileges with the matching [Open WebUI settings](https://github.com/garronej/onyxia-ops/blob/main/apps/ollama/values.yaml). |
+| Claim                        | Mapper and configuration                                                                                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `aud`                        | Four Audience mappers: Included Client Audience `minio`, `vault`, `openwebui` and `onyxia-api`. These audiences apply to all users, independently of roles.                                                                                            |
+| `onyxia-username`            | RFC1123 Username mapper, with Token Claim Name `onyxia-username`.                                                                                                                                                                                      |
+| `minio-policy`               | Hardcoded claim: String value `stsonly`.                                                                                                                                                                                                               |
+| `groups` (optional)          | Group Membership mapper, Full group path Off. Enables shared Kubernetes namespaces and S3 storage.                                                                                                                                                     |
+| `onyxia-roles` (optional)    | User Client Role mapper for `onyxia-api`, Multivalued On, JSON type String. The `vip` role selects role-specific configuration; see [values-kitchen-sink.yaml](https://github.com/garronej/onyxia-ops/blob/main/apps/onyxia/values-kitchen-sink.yaml). |
+| `openwebui-roles` (optional) | User Client Role mapper for `openwebui`, Multivalued On, JSON type String. The `admin` role grants privileges with the matching [Open WebUI settings](https://github.com/garronej/onyxia-ops/blob/main/apps/ollama/values.yaml).                       |
 
 #### The username and storage claims
 
@@ -140,5 +139,5 @@ See [OpenID Connect Configuration](../openid-connect-configuration.md) for the c
 Next, enable S3 storage:
 
 {% content-ref url="data-s3.md" %}
-[Data (S3)](data-s3.md)
+[data-s3.md](data-s3.md)
 {% endcontent-ref %}

@@ -46,5 +46,5 @@ Sign in and check that you can create or access your personal bucket. Shared gro
 Next, configure Vault for secrets and saved user settings:
 
 {% content-ref url="vault.md" %}
-[Vault](vault.md)
+[vault.md](vault.md)
 {% endcontent-ref %}

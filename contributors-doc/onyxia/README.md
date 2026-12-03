@@ -5,7 +5,7 @@ icon: sidebar
 
 # The Web Application
 
-This is the documentation for [InseeFrLab/onyxia -> web/](https://github.com/InseeFrLab/onyxia/tree/main/web). &#x20;
+This is the documentation for [InseeFrLab/onyxia -> web/](https://github.com/InseeFrLab/onyxia/tree/main/web).
 
 ```bash
 git clone https://github.com/InseeFrLab/onyxia
@@ -20,6 +20,6 @@ yarn dev
 # file (created automatically the first time you run `yarn dev`)
 ```
 
-You have a video here where we guide you through the setup of the dev environnement: &#x20;
+You have a video here where we guide you through the setup of the dev environnement:
 
 {% embed url="https://youtu.be/NrVuVXsbloA?si=46kZVbVGEMWxhqc7" %}

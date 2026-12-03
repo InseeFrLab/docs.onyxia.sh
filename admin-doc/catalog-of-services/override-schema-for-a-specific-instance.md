@@ -78,7 +78,7 @@ Let's consider the [`ide/customImage.json`](https://github.com/InseeFrLab/onyxia
 ```
 {% endcode %}
 
-It enable users to provide a custom Docker image for a given service, let's say we want to remove this option. To do that you would configure your Onyxia instance like this: &#x20;
+It enable users to provide a custom Docker image for a given service, let's say we want to remove this option. To do that you would configure your Onyxia instance like this:
 
 {% code title="apps/onyxia/values.yaml" %}
 ```yaml

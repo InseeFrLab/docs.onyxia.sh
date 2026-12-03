@@ -113,9 +113,9 @@ By default, services reuse the main `onyxia` access token. This is the model use
 
 When a service needs a different issuer, client, scope, or requested audience, supply an `oidcConfiguration` override in the region:
 
-- **S3 (STS):** `onyxia.api.regions[].data.S3.sts.oidcConfiguration`
-- **Vault:** `onyxia.api.regions[].vault.oidcConfiguration`
-- **Kubernetes API:** `onyxia.api.regions[].services.k8sPublicEndpoint.oidcConfiguration`
+* **S3 (STS):** `onyxia.api.regions[].data.S3.sts.oidcConfiguration`
+* **Vault:** `onyxia.api.regions[].vault.oidcConfiguration`
+* **Kubernetes API:** `onyxia.api.regions[].services.k8sPublicEndpoint.oidcConfiguration`
 
 Fields are optional; omitted values inherit the main OIDC configuration:
 
