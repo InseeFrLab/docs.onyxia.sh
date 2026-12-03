@@ -15,7 +15,7 @@ The autolaunch feature empowers you to create HTTP links that automatically depl
 
 Onyxia is primarily designed to allocate resources such as a namespace and an S3 bucket to an individual user for work purposes. Additionally, it incorporates a feature that allows multiple users to share access to the same resources within a project. While this can be extremely beneficial for collaboration, be aware that it might be exploited by a malicious user within the group to leverage the privileges of another project member. Always monitor shared resources and maintain proper user access control to prevent such security breaches.
 
-##### 3. Crafted Helm Charts
+#### 3. Crafted Helm Charts
 
 Onyxia API runs `helm install` with the user's values. Kubernetes doesn't check what the chart does, only whether the identity applying it is allowed to. **Whatever that identity can create, a user can create.**
 
@@ -45,4 +45,3 @@ Casting only takes one forgotten value to fail, and does nothing against a malic
 * Enforce [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) or Kyverno to block privileged pods and `hostPath`.
 
 See [namespaces-and-permissions.md](namespaces-and-permissions.md "mention")
-
