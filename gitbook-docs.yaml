@@ -60,8 +60,7 @@ site:
         - type: space
           key: space-11
           title: v12
-          path: documentation-v12
-          draft: true
+          path: v12
           content:
             directory: ./docs.onyxia.sh/documentation-v12
     - type: section
