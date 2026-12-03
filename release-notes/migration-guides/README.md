@@ -6,6 +6,10 @@ icon: up
 
 In this section of the website, you will find a description of the new features introduced in each major version of Onyxia, along with the relevant instructions for upgrading.
 
+{% content-ref url="v11-greater-than-v12.md" %}
+[v11-greater-than-v12.md](v11-greater-than-v12.md)
+{% endcontent-ref %}
+
 {% content-ref url="v10-greater-than-v11.md" %}
 [v10-greater-than-v11.md](v10-greater-than-v11.md)
 {% endcontent-ref %}
