@@ -16,13 +16,6 @@ site:
           content:
             directory: null
         - type: space
-          key: space-11
-          title: v12
-          path: v12
-          draft: true
-          content:
-            directory: ./docs.onyxia.sh/v12
-        - type: space
           key: space-7
           title: v10
           path: v10
