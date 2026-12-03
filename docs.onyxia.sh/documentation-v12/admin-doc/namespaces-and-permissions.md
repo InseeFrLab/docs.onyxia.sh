@@ -18,7 +18,7 @@ The chart only reads the first region.
 Two components of Onyxia act on the cluster:
 
 * **Onyxia API** ([`InseeFrLab/onyxia-api`](https://github.com/InseeFrLab/onyxia-api), Java) runs Helm to install, upgrade and uninstall the users' services. It only works in namespaces that already exist, so the identity it uses needs the rights to create every resource of the catalog charts in them.
-* **The onboarding** ([`InseeFrLab/onyxia-onboarding`](https://github.com/InseeFrLab/onyxia-onboarding), Go) creates the namespaces of users and groups, with their resource quotas, their annotations and the resources listed in `namespaceResources`. It never installs services.
+* **The onboarding** ([onyxia-datalab/onyxia-backend](https://github.com/onyxia-datalab/onyxia-backend/), Go) creates the namespaces of users and groups, with their resource quotas, their annotations and the resources listed in `namespaceResources`. It never installs services.
 
 When a user selects a project, Onyxia Web calls `POST /api/onboarding`, once per browser session. When the onboarding is deployed, the chart routes `/api/onboarding` to it, and the rest of `/api` to Onyxia API.
 
