@@ -44,4 +44,5 @@ Casting only takes one forgotten value to fail, and does nothing against a malic
 * Only add catalogs you trust.
 * Enforce [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) or Kyverno to block privileged pods and `hostPath`.
 
-See Namespaces and Permissions.
+See [namespaces-and-permissions.md](namespaces-and-permissions.md "mention")
+
