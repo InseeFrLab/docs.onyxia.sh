@@ -9,6 +9,13 @@ site:
       default: true
       children:
         - type: space
+          key: space-11
+          title: v12
+          path: v12
+          draft: true
+          content:
+            directory: ./docs.onyxia.sh/copy-of-v11
+        - type: space
           key: space-10
           title: v11
           path: v11
@@ -57,13 +64,6 @@ site:
           path: v4
           content:
             directory: null
-        - type: space
-          key: space-11
-          title: Copy of v11
-          path: copy-of-v11
-          draft: true
-          content:
-            directory: ./docs.onyxia.sh/copy-of-v11
     - type: section
       key: section-2
       title: Release Notes & Upgrade Instructions
