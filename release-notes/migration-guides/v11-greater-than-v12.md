@@ -10,7 +10,7 @@
 
 v12 chart now derives the Kubernetes permissions of Onyxia API from the region configuration.
 
-For the new permission model, see [Namespaces and Permissions](../../admin-doc/namespaces-and-permissions.md).
+For the new permission model, see [Namespaces and Permissions](https://app.gitbook.com/s/IDgJrwNOIfz1aB4GjZx0/admin-doc/namespaces-and-permissions).
 
 ## Migration guide
 
