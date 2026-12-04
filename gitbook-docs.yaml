@@ -12,13 +12,13 @@ site:
           key: space-11
           title: v12
           path: v12
+          default: true
           content:
             directory: null
         - type: space
           key: space-10
           title: v11
           path: v11
-          default: true
           content:
             directory: null
         - type: space
