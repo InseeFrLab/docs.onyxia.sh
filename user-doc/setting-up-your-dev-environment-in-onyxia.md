@@ -9,8 +9,9 @@ In this video, we guide you through setting up your development environment in O
 You can also find initialization scripts of interactive services [here](https://github.com/InseeFrLab/sspcloud-init-scripts).
 
 {% hint style="info" %}
-To clone private repositories, connect your Git accounts in **My account > Git**.
+I forgot to show in the video that you can setup your GitHub/GitLab username and token in My Account -> External services.
 
+This will enable Onyxia to clone private repos!
 
 <img src="../.gitbook/assets/Screenshot 2024-04-03 at 10.28.14.png" alt="" data-size="original">
 {% endhint %}
