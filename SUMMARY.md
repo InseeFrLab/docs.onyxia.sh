@@ -20,6 +20,7 @@
 * [S3 Configuration](admin-doc/s3-configuration.md)
 * [AI Integration](admin-doc/ai-integration.md)
 * [Namespaces and Permissions](admin-doc/namespaces-and-permissions.md)
+* [Git integration](admin-doc/git-configuration.md)
 * [Setting up group projects](admin-doc/setting-up-group-projects.md)
 * [Security considerations](admin-doc/security-consideration.md)
 * [Offline / airgap considerations](admin-doc/offline-airgap-considerations.md)
