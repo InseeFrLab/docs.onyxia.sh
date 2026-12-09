@@ -109,7 +109,7 @@ namespace GitForgesConfigObject {
      * Supported combinations (`ui` / `service`):
      * - `personal-access-token` / `personal-access-token`: every forge type.
      * - `oauth` / `oauth`: GitLab, Forgejo.
-     * - `oauth` / `scoped-access-token`: GitLab 19.2 or later (recommended).
+     * - `oauth` / `scoped-access-token`: GitLab 19.2 or later.
      *
      * Onyxia refuses any other combination at startup.
      */
@@ -160,7 +160,20 @@ The examples below assume Onyxia is deployed at `https://datalab.my-domain.net`.
 
 ### GitLab
 
-The recommended setup for a GitLab instance: users sign in with OAuth, and every service gets its own token, which expires on its own and can be revoked from GitLab without affecting the other services. It requires **GitLab 19.2 or later**, with fine-grained personal access tokens enabled.
+Users sign in to GitLab with OAuth. The services receive their credentials in one of two ways:
+
+|                       | `oauth` / `oauth` (default)                                                     | `oauth` / `scoped-access-token`                                          |
+| --------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| GitLab version        | Any                                                                             | 19.2 or later, with fine-grained personal access tokens enabled          |
+| Token in the browser  | `read_api`: read only                                                           | `api`: every right of the user on the GitLab API                         |
+| Services' credentials | An OAuth authorization per service, limited to Git (clone and push)             | A token per service, limited to cloning and pushing                      |
+| Revocation            | Revoking the application in GitLab cuts off all the user's services at once     | Each service's token can be revoked from GitLab on its own               |
+| Expiration            | None until revoked                                                              | `lifetimeDays`, 30 by default                                            |
+| OAuth applications    | Two                                                                             | One                                                                      |
+
+Use `oauth` / `oauth` unless you need to revoke services one by one and accept that the browser holds a token with the `api` scope.
+
+#### OAuth for the services (default)
 
 {% code title="apps/onyxia/values.yaml" %}
 
@@ -184,9 +197,16 @@ onyxia:
                     displayName: "Organization GitLab",
                     authentication:
                       {
-                        ui: { type: "oauth", clientId: "<Application ID>" },
+                        ui:
+                          {
+                            type: "oauth",
+                            clientId: "<Application ID of Onyxia's application>",
+                          },
                         service:
-                          { type: "scoped-access-token", lifetimeDays: 30 },
+                          {
+                            type: "oauth",
+                            clientId: "<Application ID of the services' application>",
+                          },
                       },
                   },
                 ],
@@ -196,37 +216,34 @@ onyxia:
 
 {% endcode %}
 
-To create the OAuth application, as a GitLab administrator:
+Create two OAuth applications, one for Onyxia and one for the services. For each, as a GitLab administrator:
 
 1. Go to **Admin area > Applications** and click **Add new application**. Without admin rights, a group owner can do the same in the group's **Settings > Applications**.
-2. **Name:** `Onyxia`.
-3. **Redirect URI:** `https://datalab.my-domain.net/git/oauth/callback` (your Onyxia URL followed by `/git/oauth/callback`).
+2. **Name:** for example `Onyxia` and `Onyxia services`.
+3. **Redirect URI:** `https://datalab.my-domain.net/git/oauth/callback` (your Onyxia URL followed by `/git/oauth/callback`), for both applications.
 4. **Confidential:** uncheck it (it is checked by default). Onyxia has no client secret.
-5. **Scopes:** check `api` only. Onyxia needs it to create the services' tokens.
-6. Click **Save application** and copy the **Application ID** into `clientId`. Ignore the secret.
+5. **Scopes:**
+   - Onyxia's application: `read_api` only. Onyxia reads the user's identity, repositories and branches.
+   - The services' application: `read_repository` and `write_repository` only.
+6. Click **Save application** and copy the **Application ID** into the matching `clientId`. Ignore the secret.
 
-<details>
+#### A token per service (GitLab 19.2 or later)
 
-<summary>GitLab before 19.2</summary>
-
-Give each service its own OAuth authorization instead. Create two applications as above, with the same redirect URI and **Confidential** unchecked, but with these scopes:
-
-- Onyxia's application: `read_api`
-- The services' application: `read_repository` and `write_repository`
+When the user clicks **Launch**, Onyxia creates a fine-grained personal access token dedicated to the service, through the GitLab API. Creating a token requires the `api` scope, so the user's OAuth token in the browser has it too.
 
 ```yaml
 authentication:
   {
-    ui: { type: "oauth", clientId: "<Application ID of Onyxia's application>" },
-    service:
-      {
-        type: "oauth",
-        clientId: "<Application ID of the services' application>",
-      },
+    ui: { type: "oauth", clientId: "<Application ID>" },
+    service: { type: "scoped-access-token", lifetimeDays: 30 },
   }
 ```
 
-</details>
+Create a single OAuth application, as above, with the `api` scope only (it includes `read_api`).
+
+{% hint style="warning" %}
+The token with the `api` scope stays in the user's browser. Whoever gets hold of it can do anything the user can do on the GitLab API, not only read and push code.
+{% endhint %}
 
 ### Forgejo
 
